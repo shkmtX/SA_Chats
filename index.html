@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SA Premium Private Room</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #1a2438;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.1);
+      --accent: #eab308;
+      --accent-2: #3b82f6;
+      --danger: #ef4444;
+      --ok: #22c55e;
+      --admin-glow: linear-gradient(135deg, rgba(234, 179, 8, 0.22), rgba(245, 158, 11, 0.08));
+      --admin-border: #f59e0b;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: rgba(15, 23, 42, 0.12);
+      --accent: #d97706;
+      --accent-2: #2563eb;
+      --admin-glow: linear-gradient(135deg, rgba(217, 119, 6, 0.14), rgba(251, 191, 36, 0.08));
+      --admin-border: #d97706;
+    }
+
+    html[data-theme="gold"] {
+      --bg: #120d04;
+      --surface: #1d1507;
+      --surface-2: #2b1f0b;
+      --text: #fef9c3;
+      --muted: #d6c78e;
+      --border: rgba(250, 204, 21, 0.22);
+      --accent: #facc15;
+      --accent-2: #eab308;
+      --admin-glow: linear-gradient(135deg, rgba(250, 204, 21, 0.26), rgba(202, 138, 4, 0.12));
+      --admin-border: #facc15;
+    }
+
+    * { box-sizing: border-box; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 560px;
+      height: 100vh;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+
+    .icon-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 11px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .icon-btn:hover { border-color: var(--accent); }
+
+    .tabs {
+      display: flex;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px 8px;
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-bottom: 2px solid transparent;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background: rgba(234, 179, 8, 0.06);
+    }
+
+    .status-strip {
+      padding: 7px 14px;
+      font-size: 12px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .view {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .view.active { display: flex; }
+
+    .msg-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      max-width: 88%;
+      align-self: flex-start;
+    }
+
+    .msg-card.admin-msg {
+      background: var(--admin-glow);
+      border: 1.5px solid var(--admin-border);
+      box-shadow: 0 6px 20px rgba(234, 179, 8, 0.14);
+      max-width: 94%;
+    }
+
+    .msg-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #334155;
+      border: 1.5px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .msg-card.admin-msg .avatar {
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.35);
+    }
+
+    .name-line { font-size: 13px; font-weight: 700; }
+    .admin-badge {
+      font-size: 10px;
+      background: var(--accent);
+      color: #090d16;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-weight: 800;
+      margin-left: 6px;
+    }
+
+    .msg-body { font-size: 14px; line-height: 1.45; word-break: break-word; }
+    .msg-meta { font-size: 10px; color: var(--muted); margin-top: 5px; text-align: right; }
+
+    .composer {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      gap: 8px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .btn {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-gold { background: var(--accent); color: #090d16; }
+    .btn-blue { background: var(--accent-2); color: #fff; }
+    .btn-red { background: var(--danger); color: #fff; }
+    .btn-green { background: var(--ok); color: #090d16; }
+    .btn-muted { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+
+    .panel {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel h3 { margin: 0; font-size: 15px; color: var(--accent); }
+    .small { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+    .drawer {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      justify-content: flex-end;
+      z-index: 40;
+    }
+
+    .drawer.open { display: flex; }
+
+    .drawer-card {
+      width: 85%;
+      max-width: 340px;
+      height: 100%;
+      background: var(--surface);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      border-left: 1px solid var(--border);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .row-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div>
+        <div class="brand-title">SA Premium Room</div>
+        <div class="brand-sub" id="sessionSummary">Guest / Member Mode</div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="adminAuthBtn" onclick="openAdminAuthModal()">Admin Login</button>
+        <button class="icon-btn" onclick="openDrawer(true)" aria-label="Menu">☰</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="group" onclick="switchTab('group')">Group Chat</button>
+      <button class="tab-btn" data-tab="inbox" onclick="switchTab('inbox')">Inbox</button>
+      <button class="tab-btn" data-tab="admin" id="adminTabBtn" onclick="switchTab('admin')" style="display:none;">Admin Control</button>
+    </div>
+
+    <div class="status-strip">
+      <span id="roomStatusText">Loading room state...</span>
+      <span id="universalStatusBadge"></span>
+    </div>
+
+    <!-- GROUP CHAT VIEW -->
+    <div class="view active" id="view-group"></div>
+
+    <!-- INBOX / DIRECT VIEW -->
+    <div class="view" id="view-inbox">
+      <div class="panel">
+        <h3>Send Direct Message</h3>
+        <div class="small" id="inboxHint"></div>
+        <select id="dmRecipientSelect"></select>
+        <input type="text" id="dmTextInput" placeholder="Write private message..." />
+        <button class="btn btn-blue" onclick="sendDirectMessage()">Send Message</button>
+      </div>
+      <div class="panel">
+        <h3>Your Direct Messages</h3>
+        <div id="dmListBox"></div>
+      </div>
+    </div>
+
+    <!-- ADMIN CONTROL VIEW -->
+    <div class="view" id="view-admin">
+      <div class="panel">
+        <h3>Room & Messaging Controls</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-gold" id="lockRoomBtn" onclick="toggleRoomLock()">Toggle Group Chat Lock</button>
+          <button class="btn btn-blue" id="universalBtn" onclick="toggleUniversalMessaging()">Toggle Universal Messaging</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>User Profile Picture Deletion Password</h3>
+        <div class="small">Set password required when a user tries to delete their profile photo.</div>
+        <input type="text" id="photoDelPassInput" placeholder="Set deletion password" />
+        <button class="btn btn-green" onclick="savePhotoDeletionPassword()">Save Photo Delete Password</button>
+      </div>
+
+      <div class="panel">
+        <h3>Active Admins (Max 2)</h3>
+        <div id="adminsManageBox"></div>
+      </div>
+
+      <div class="panel">
+        <h3>Pending Member-to-Member DM Approvals</h3>
+        <div id="pendingApprovalsBox"></div>
+      </div>
+    </div>
+
+    <!-- GROUP COMPOSER -->
+    <form class="composer" id="groupComposer" onsubmit="sendGroupMessage(event)">
+      <input type="text" id="groupMsgInput" placeholder="Message the group..." autocomplete="off" />
+      <button type="submit" class="btn btn-gold" id="groupSendBtn">Send</button>
+    </form>
+  </div>
+
+  <!-- RIGHT SLIDE DRAWER (☰) -->
+  <div class="drawer" id="rightDrawer" onclick="if(event.target===this)openDrawer(false)">
+    <div class="drawer-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong>Menu</strong>
+        <button class="icon-btn" onclick="openDrawer(false)">✕</button>
+      </div>
+      <button class="btn btn-gold" onclick="openDrawer(false); openMyProfileModal();">My Profile</button>
+      <div class="panel">
+        <h3>Theme</h3>
+        <select id="themeSelect" onchange="changeTheme(this.value)">
+          <option value="dark">Dark Mode</option>
+          <option value="light">Light Mode</option>
+          <option value="gold">Royal Gold Theme</option>
+        </select>
+      </div>
+      <div class="panel">
+        <h3>Room Members</h3>
+        <div id="drawerMembersList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MY PROFILE MODAL -->
+  <div class="modal" id="myProfileModal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong>My Profile</strong>
+        <button class="icon-btn" onclick="closeModal('myProfileModal')">✕</button>
+      </div>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <img id="myAvatarPreview" class="avatar" style="width:58px; height:58px;" alt="Avatar" />
+        <div style="display:flex; flex-direction:column; gap:6px; flex:1;">
+          <input type="file" id="avatarFileInput" accept="image/*" onchange="handleAvatarFile(event)" />
+          <button class="btn btn-red" onclick="requestDeleteAvatar()">Delete Profile Picture</button>
+        </div>
+      </div>
+      <label class="small">Display Name</label>
+      <input type="text" id="profNameInput" placeholder="Your name" />
+      <label class="small">ID Last 4 Digits</label>
+      <input type="text" id="profId4Input" maxlength="4" pattern="\d{4}" placeholder="1234" />
+      <label class="small">WhatsApp Last 4 Digits</label>
+      <input type="text" id="profWa4Input" maxlength="4" pattern="\d{4}" placeholder="5678" />
+      <button class="btn btn-green" onclick="saveMyProfile()">Save Profile</button>
+    </div>
+  </div>
+
+  <!-- ADMIN AUTH MODAL -->
+  <div class="modal" id="adminAuthModal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong id="adminAuthTitle">Admin Access</strong>
+        <button class="icon-btn" onclick="closeModal('adminAuthModal')">✕</button>
+      </div>
+      <div class="small" id="adminAuthDesc"></div>
+      <input type="text" id="adminUserInput" placeholder="Username" />
+      <input type="password" id="adminPassInput" placeholder="Password" />
+      <button class="btn btn-gold" id="adminSubmitBtn" onclick="submitAdminAuth()">Continue</button>
+      <button class="btn btn-muted" id="adminLogoutBtn" style="display:none;" onclick="logoutAdmin()">Logout Admin</button>
+    </div>
+  </div>
+
+  <!-- PROFILE VIEW MODAL -->
+  <div class="modal" id="viewProfileModal">
+    <div class="modal-box" id="viewProfileContent"></div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getDatabase, ref, set, push, onValue, remove, update
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDJSPHR52lmzJnRtd5DkjGr8NRe7VdIr60",
+      authDomain: "sa-chat-7ab07.firebaseapp.com",
+      databaseURL: "https://sa-chat-7ab07-default-rtdb.firebaseio.com",
+      projectId: "sa-chat-7ab07",
+      storageBucket: "sa-chat-7ab07.firebasestorage.app",
+      messagingSenderId: "1000946972300",
+      appId: "1:1000946972300:web:25af3b574a91d4256deda9",
+      measurementId: "G-YJTQT3W1P9"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // Local device user identity (no phone numbers)
+    const uid = localStorage.getItem("sa_uid") || ("u_" + Math.random().toString(36).slice(2, 10));
+    localStorage.setItem("sa_uid", uid);
+
+    let currentAdminSlot = localStorage.getItem("sa_admin_slot") || null; // "admin1" or "admin2"
+    let tempAvatarBase64 = "";
+
+    let state = {
+      admins: {},
+      roomLocked: false,
+      universalMessaging: false,
+      photoDeletePassword: "",
+      messages: {},
+      users: {},
+      dmThreads: {},
+      pendingDMs: {},
+      bruteForce: {}
+    };
+
+    // Theme init
+    const savedTheme = localStorage.getItem("sa_theme") || "dark";
+    applyTheme(savedTheme);
+
+    function applyTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      localStorage.setItem("sa_theme", t);
+      const sel = document.getElementById("themeSelect");
+      if (sel) sel.value = t;
+    }
+    window.changeTheme = applyTheme;
+
+    // Ensure current user record exists
+    const myRef = ref(db, `saRoom/users/${uid}`);
+    set(myRef, {
+      uid,
+      name: localStorage.getItem("sa_name") || ("Member " + uid.slice(-4)),
+      id4: localStorage.getItem("sa_id4") || "0000",
+      wa4: localStorage.getItem("sa_wa4") || "0000",
+      avatar: localStorage.getItem("sa_avatar") || "",
+      lastSeen: Date.now()
+    });
+
+    // Listeners
+    onValue(ref(db, "saRoom"), (snap) => {
+      const val = snap.val() || {};
+      state.admins = val.admins || {};
+      state.roomLocked = Boolean(val.roomLocked);
+      state.universalMessaging = Boolean(val.universalMessaging);
+      state.photoDeletePassword = val.photoDeletePassword || "";
+      state.messages = val.messages || {};
+      state.users = val.users || {};
+      state.dmThreads = val.dmThreads || {};
+      state.pendingDMs = val.pendingDMs || {};
+      state.bruteForce = val.bruteForce || {};
+
+      // Validate local admin session still exists in DB
+      if (currentAdminSlot && !state.admins[currentAdminSlot]) {
+        currentAdminSlot = null;
+        localStorage.removeItem("sa_admin_slot");
+      }
+
+      renderAll();
+    });
+
+    function isAdmin() {
+      return Boolean(currentAdminSlot && state.admins[currentAdminSlot]);
+    }
+
+    function isDeviceBlocked() {
+      const rec = state.bruteForce[uid];
+      if (!rec || !rec.blockedUntil) return false;
+      return Date.now() < rec.blockedUntil;
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".view").forEach((v) => {
+        v.classList.remove("active");
+      });
+      document.getElementById(`view-${tabName}`).classList.add("active");
+      document.getElementById("groupComposer").style.display = tabName === "group" ? "flex" : "none";
+    }
+    window.switchTab = switchTab;
+
+    window.openDrawer = (open) => {
+      document.getElementById("rightDrawer").classList.toggle("open", open);
+    };
+
+    window.closeModal = (id) => {
+      document.getElementById(id).classList.remove("open");
+    };
+
+    // ADMIN AUTH (Max 2 admins, setup username/password on first creation)
+    window.openAdminAuthModal = () => {
+      const modal = document.getElementById("adminAuthModal");
+      const title = document.getElementById("adminAuthTitle");
+      const desc = document.getElementById("adminAuthDesc");
+      const logoutBtn = document.getElementById("adminLogoutBtn");
+      const submitBtn = document.getElementById("adminSubmitBtn");
+
+      document.getElementById("adminUserInput").value = "";
+      document.getElementById("adminPassInput").value = "";
+
+      if (isAdmin()) {
+        title.textContent = "Admin Session Active";
+        desc.textContent = `Logged in as ${state.admins[currentAdminSlot].username} (${currentAdminSlot}).`;
+        logoutBtn.style.display = "inline-block";
+        submitBtn.textContent = "Update Credentials";
+      } else {
+        logoutBtn.style.display = "none";
+        const count = Object.keys(state.admins).length;
+        if (count < 2) {
+          title.textContent = count === 0 ? "First Admin Setup" : "Second Admin Setup";
+          desc.textContent = "Set a new Admin Username and Password. Up to 2 admins are allowed.";
+          submitBtn.textContent = "Create Admin & Login";
+        } else {
+          title.textContent = "Admin Login";
+          desc.textContent = "Enter existing Admin Username & Password.";
+          submitBtn.textContent = "Login";
+        }
+      }
+      modal.classList.add("open");
+    };
+
+    window.submitAdminAuth = async () => {
+      if (isDeviceBlocked()) {
+        alert("Too many attempts. Blocked for 30 minutes.");
+        return;
+      }
+
+      const username = document.getElementById("adminUserInput").value.trim();
+      const password = document.getElementById("adminPassInput").value;
+      if (!username || !password) {
+        alert("Username and Password required.");
+        return;
+      }
+
+      const entries = Object.entries(state.admins);
+
+      // If already logged in as admin, update own credentials
+      if (isAdmin()) {
+        await update(ref(db, `saRoom/admins/${currentAdminSlot}`), { username, password });
+        alert("Admin credentials updated.");
+        closeModal("adminAuthModal");
+        return;
+      }
+
+      // Check existing admin match
+      const matched = entries.find(([, a]) => a.username === username && a.password === password);
+      if (matched) {
+        currentAdminSlot = matched[0];
+        localStorage.setItem("sa_admin_slot", currentAdminSlot);
+        await remove(ref(db, `saRoom/bruteForce/${uid}`));
+        closeModal("adminAuthModal");
+        return;
+      }
+
+      // If fewer than 2 admins exist, register new admin slot
+      if (entries.length < 2) {
+        const slot = !state.admins.admin1 ? "admin1" : "admin2";
+        await set(ref(db, `saRoom/admins/${slot}`), {
+          username,
+          password,
+          uid,
+          createdAt: Date.now()
+        });
+        currentAdminSlot = slot;
+        localStorage.setItem("sa_admin_slot", slot);
+        await remove(ref(db, `saRoom/bruteForce/${uid}`));
+        alert(`${slot} created and logged in!`);
+        closeModal("adminAuthModal");
+        return;
+      }
+
+      // Otherwise 2 admins already exist -> reject & track 3 strikes for 30 min block
+      const prev = state.bruteForce[uid] || { fails: 0, blockedUntil: 0 };
+      const fails = prev.fails + 1;
+      const blockedUntil = fails >= 3 ? Date.now() + 30 * 60 * 1000 : 0;
+      await set(ref(db, `saRoom/bruteForce/${uid}`), { fails, blockedUntil });
+
+      if (blockedUntil > 0) {
+        alert("Wrong password (3/3). Blocked for 30 minutes.");
+      } else {
+        alert(`Wrong password (${fails}/3).`);
+      }
+    };
+
+    window.logoutAdmin = () => {
+      currentAdminSlot = null;
+      localStorage.removeItem("sa_admin_slot");
+      closeModal("adminAuthModal");
+      switchTab("group");
+      renderAll();
+    };
+
+    // GROUP CHAT & MENTIONS
+    window.sendGroupMessage = async (e) => {
+      e.preventDefault();
+      if (state.roomLocked && !isAdmin()) return;
+
+      const input = document.getElementById("groupMsgInput");
+      let text = input.value.trim();
+      if (!text) return;
+
+      // Only admin can mention @all
+      if (!isAdmin() && /@all\b/i.test(text)) {
+        text = text.replace(/@all\b/gi, "all");
+      }
+
+      const me = state.users[uid] || { name: "Member", wa4: "0000", avatar: "" };
+      await push(ref(db, "saRoom/messages"), {
+        senderUid: uid,
+        senderName: isAdmin() ? (state.admins[currentAdminSlot]?.username || "Admin") : me.name,
+        wa4: me.wa4 || "0000",
+        avatar: me.avatar || "",
+        isAdmin: isAdmin(),
+        text,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
+
+      input.value = "";
+    };
+
+    // PROFILE & PHOTO DELETION PASSWORD
+    window.openMyProfileModal = () => {
+      const me = state.users[uid] || {};
+      tempAvatarBase64 = me.avatar || "";
+      document.getElementById("profNameInput").value = me.name || "";
+      document.getElementById("profId4Input").value = me.id4 || "";
+      document.getElementById("profWa4Input").value = me.wa4 || "";
+      renderAvatarImg(document.getElementById("myAvatarPreview"), tempAvatarBase64, me.name || "U");
+      document.getElementById("myProfileModal").classList.add("open");
+    };
+
+    window.handleAvatarFile = (ev) => {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        tempAvatarBase64 = reader.result;
+        renderAvatarImg(document.getElementById("myAvatarPreview"), tempAvatarBase64, "U");
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.requestDeleteAvatar = () => {
+      if (!tempAvatarBase64) {
+        alert("No profile picture set.");
+        return;
+      }
+      if (isAdmin()) {
+        tempAvatarBase64 = "";
+        renderAvatarImg(document.getElementById("myAvatarPreview"), "", "A");
+        return;
+      }
+      const pass = prompt("Enter profile picture deletion password:");
+      if (!state.photoDeletePassword || pass !== state.photoDeletePassword) {
+        alert("Incorrect deletion password!");
+        return;
+      }
+      tempAvatarBase64 = "";
+      renderAvatarImg(document.getElementById("myAvatarPreview"), "", "M");
+      alert("Profile picture removed.");
+    };
+
+    window.saveMyProfile = async () => {
+      const name = document.getElementById("profNameInput").value.trim() || "Member";
+      const id4 = (document.getElementById("profId4Input").value.trim() || "0000").slice(0, 4);
+      const wa4 = (document.getElementById("profWa4Input").value.trim() || "0000").slice(0, 4);
+
+      localStorage.setItem("sa_name", name);
+      localStorage.setItem("sa_id4", id4);
+      localStorage.setItem("sa_wa4", wa4);
+      if (tempAvatarBase64) {
+        localStorage.setItem("sa_avatar", tempAvatarBase64);
+      } else {
+        localStorage.removeItem("sa_avatar");
+      }
+
+      await update(ref(db, `saRoom/users/${uid}`), {
+        name,
+        id4,
+        wa4,
+        avatar: tempAvatarBase64
+      });
+
+      closeModal("myProfileModal");
+    };
+
+    // PROFILE TAP: Members see only photo, name, and 4 digits (no label); Admin sees full info
+    window.openUserProfileView = (targetUid) => {
+      const target = state.users[targetUid];
+      if (!target) return;
+
+      const box = document.getElementById("viewProfileContent");
+      const avatarHtml = target.avatar
+        ? `<img src="${target.avatar}" style="width:72px;height:72px;border-radius:50%;object-fit:cover;" />`
+        : `<div class="avatar" style="width:72px;height:72px;font-size:22px;">${(target.name || "U")[0]}</div>`;
+
+      if (isAdmin()) {
+        box.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>Full Profile Details</strong>
+            <button class="icon-btn" onclick="closeModal('viewProfileModal')">✕</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            ${avatarHtml}
+            <div>
+              <div style="font-weight:800;font-size:16px;">${escapeHtml(target.name || "")}</div>
+              <div class="small">UID: ${escapeHtml(target.uid || "")}</div>
+              <div class="small">ID Last 4: ${escapeHtml(target.id4 || "")}</div>
+              <div class="small">WA Last 4: ${escapeHtml(target.wa4 || "")}</div>
+            </div>
+          </div>
+        `;
+      } else {
+        // Strictly limited view: photo, name, and 4 digits without label text
+        box.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>Profile</strong>
+            <button class="icon-btn" onclick="closeModal('viewProfileModal')">✕</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            ${avatarHtml}
+            <div>
+              <div style="font-weight:800;font-size:16px;">${escapeHtml(target.name || "")}</div>
+              <div class="small">${escapeHtml(target.wa4 || "")}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById("viewProfileModal").classList.add("open");
+    };
+
+    // DIRECT MESSAGES & ADMIN APPROVAL FLOW
+    window.sendDirectMessage = async () => {
+      const toUid = document.getElementById("dmRecipientSelect").value;
+      const input = document.getElementById("dmTextInput");
+      const text = input.value.trim();
+      if (!toUid || !text || toUid === uid) return;
+
+      const payload = {
+        fromUid: uid,
+        toUid,
+        text,
+        createdAt: Date.now()
+      };
+
+      // Admin can send directly; member-to-member goes to admin approval unless universalMessaging is ON
+      if (isAdmin() || state.universalMessaging) {
+        await push(ref(db, "saRoom/dmThreads"), { ...payload, approved: true });
+      } else {
+        // Appears sent to sender, routed to admin approval queue before delivery to recipient
+        await push(ref(db, "saRoom/pendingDMs"), { ...payload, status: "pending" });
+      }
+
+      input.value = "";
+    };
+
+    window.approvePendingDM = async (pendingKey) => {
+      if (!isAdmin()) return;
+      const item = state.pendingDMs[pendingKey];
+      if (!item) return;
+      await push(ref(db, "saRoom/dmThreads"), {
+        fromUid: item.fromUid,
+        toUid: item.toUid,
+        text: item.text,
+        approved: true,
+        approvedBy: currentAdminSlot,
+        createdAt: item.createdAt || Date.now()
+      });
+      await remove(ref(db, `saRoom/pendingDMs/${pendingKey}`));
+    };
+
+    window.rejectPendingDM = async (pendingKey) => {
+      if (!isAdmin()) return;
+      await remove(ref(db, `saRoom/pendingDMs/${pendingKey}`));
+    };
+
+    // ADMIN CONTROLS
+    window.toggleRoomLock = async () => {
+      if (!isAdmin()) return;
+      await set(ref(db, "saRoom/roomLocked"), !state.roomLocked);
+    };
+
+    window.toggleUniversalMessaging = async () => {
+      if (!isAdmin()) return;
+      await set(ref(db, "saRoom/universalMessaging"), !state.universalMessaging);
+    };
+
+    window.savePhotoDeletionPassword = async () => {
+      if (!isAdmin()) return;
+      const pass = document.getElementById("photoDelPassInput").value;
+      await set(ref(db, "saRoom/photoDeletePassword"), pass);
+      alert("Photo deletion password updated.");
+    };
+
+    window.deleteOtherAdmin = async (slot) => {
+      if (!isAdmin()) return;
+      if (!confirm(`Remove ${slot}? A new admin slot will open.`)) return;
+      await remove(ref(db, `saRoom/admins/${slot}`));
+      if (currentAdminSlot === slot) {
+        currentAdminSlot = null;
+        localStorage.removeItem("sa_admin_slot");
+      }
+    };
+
+    function renderAvatarImg(el, base64, fallbackLetter) {
+      if (base64) {
+        el.innerHTML = `<img src="${base64}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" />`;
+      } else {
+        el.innerHTML = `<div class="avatar" style="width:100%;height:100%;">${escapeHtml(fallbackLetter || "U")}</div>`;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderAll() {
+      const adminActive = isAdmin();
+      document.getElementById("sessionSummary").textContent = adminActive
+        ? `Admin (${state.admins[currentAdminSlot]?.username || currentAdminSlot})`
+        : (state.users[uid]?.name || "Member");
+
+      document.getElementById("adminAuthBtn").textContent = adminActive ? "Admin Panel" : "Admin Login";
+      document.getElementById("adminTabBtn").style.display = adminActive ? "block" : "none";
+
+      document.getElementById("roomStatusText").textContent = state.roomLocked
+        ? "Group Chat: LOCKED (Admin only)"
+        : "Group Chat: OPEN";
+
+      document.getElementById("universalStatusBadge").textContent = state.universalMessaging
+        ? "Universal DM: ON"
+        : "Universal DM: Approval Mode";
+
+      // Lock composer for non-admins if roomLocked
+      const canPostGroup = adminActive || !state.roomLocked;
+      document.getElementById("groupMsgInput").disabled = !canPostGroup;
+      document.getElementById("groupSendBtn").disabled = !canPostGroup;
+
+      // Render Group Messages (4-digit number next to name with NO label/hint)
+      const groupBox = document.getElementById("view-group");
+      groupBox.innerHTML = "";
+      Object.values(state.messages).forEach((m) => {
+        const card = document.createElement("div");
+        card.className = "msg-card" + (m.isAdmin ? " admin-msg" : "");
+
+        const avatarDiv = document.createElement("div");
+        avatarDiv.className = "avatar";
+        avatarDiv.onclick = () => openUserProfileView(m.senderUid);
+        if (m.avatar) {
+          avatarDiv.innerHTML = `<img src="${m.avatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" />`;
+        } else {
+          avatarDiv.textContent = (m.senderName || "U")[0].toUpperCase();
+        }
+
+        const head = document.createElement("div");
+        head.className = "msg-head";
+
+        const info = document.createElement("div");
+        info.innerHTML = `
+          <div class="name-line">
+            ${escapeHtml(m.senderName || "User")} ${escapeHtml(m.wa4 || "")}
+            ${m.isAdmin ? `<span class="admin-badge">ADMIN</span>` : ""}
+          </div>
+        `;
+
+        head.appendChild(avatarDiv);
+        head.appendChild(info);
+
+        const body = document.createElement("div");
+        body.className = "msg-body";
+        body.textContent = m.text || "";
+
+        const meta = document.createElement("div");
+        meta.className = "msg-meta";
+        meta.textContent = m.time || "";
+
+        card.appendChild(head);
+        card.appendChild(body);
+        card.appendChild(meta);
+        groupBox.appendChild(card);
+      });
+      groupBox.scrollTop = groupBox.scrollHeight;
+
+      // Populate DM recipient dropdown & drawer member list
+      const sel = document.getElementById("dmRecipientSelect");
+      const drawerMembers = document.getElementById("drawerMembersList");
+      sel.innerHTML = "";
+      drawerMembers.innerHTML = "";
+
+      Object.values(state.users).forEach((u) => {
+        if (u.uid !== uid) {
+          const opt = document.createElement("option");
+          opt.value = u.uid;
+          opt.textContent = u.name || u.uid;
+          sel.appendChild(opt);
+        }
+
+        const row = document.createElement("div");
+        row.className = "row-item";
+        row.innerHTML = `<span>${escapeHtml(u.name || u.uid)}</span>`;
+        const btn = document.createElement("button");
+        btn.className = "icon-btn";
+        btn.textContent = "View";
+        btn.onclick = () => openUserProfileView(u.uid);
+        row.appendChild(btn);
+        drawerMembers.appendChild(row);
+      });
+
+      document.getElementById("inboxHint").textContent = adminActive || state.universalMessaging
+        ? "Direct messages deliver immediately."
+        : "Member-to-member messages require Admin approval before reaching the recipient.";
+
+      // Render approved DMs involving user (plus pending items shown to sender as sent)
+      const dmBox = document.getElementById("dmListBox");
+      dmBox.innerHTML = "";
+
+      Object.values(state.dmThreads).forEach((dm) => {
+        if (adminActive || dm.fromUid === uid || dm.toUid === uid) {
+          const fromName = state.users[dm.fromUid]?.name || dm.fromUid;
+          const toName = state.users[dm.toUid]?.name || dm.toUid;
+          const div = document.createElement("div");
+          div.className = "row-item";
+          div.innerHTML = `<div><strong>${escapeHtml(fromName)} → ${escapeHtml(toName)}</strong><div class="small">${escapeHtml(dm.text)}</div></div>`;
+          dmBox.appendChild(div);
+        }
+      });
+
+      Object.values(state.pendingDMs).forEach((pdm) => {
+        if (pdm.fromUid === uid) {
+          const toName = state.users[pdm.toUid]?.name || pdm.toUid;
+          const div = document.createElement("div");
+          div.className = "row-item";
+          div.innerHTML = `<div><strong>You → ${escapeHtml(toName)}</strong><div class="small">${escapeHtml(pdm.text)} • Sent</div></div>`;
+          dmBox.appendChild(div);
+        }
+      });
+
+      // Render Admin Panel items
+      if (adminActive) {
+        document.getElementById("lockRoomBtn").textContent = state.roomLocked ? "Unlock Group Chat" : "Lock Group Chat";
+        document.getElementById("universalBtn").textContent = state.universalMessaging ? "Disable Universal DM" : "Enable Universal DM";
+        document.getElementById("photoDelPassInput").value = state.photoDeletePassword;
+
+        const admBox = document.getElementById("adminsManageBox");
+        admBox.innerHTML = "";
+        Object.entries(state.admins).forEach(([slot, info]) => {
+          const row = document.createElement("div");
+          row.className = "row-item";
+          row.innerHTML = `<span><strong>${escapeHtml(info.username)}</strong> (${slot})</span>`;
+          const delBtn = document.createElement("button");
+          delBtn.className = "btn btn-red";
+          delBtn.textContent = "Delete";
+          delBtn.onclick = () => deleteOtherAdmin(slot);
+          row.appendChild(delBtn);
+          admBox.appendChild(row);
+        });
+
+        const pendBox = document.getElementById("pendingApprovalsBox");
+        pendBox.innerHTML = "";
+        const pendEntries = Object.entries(state.pendingDMs);
+        if (pendEntries.length === 0) {
+          pendBox.innerHTML = `<div class="small">No pending messages.</div>`;
+        } else {
+          pendEntries.forEach(([key, item]) => {
+            const fromName = state.users[item.fromUid]?.name || item.fromUid;
+            const toName = state.users[item.toUid]?.name || item.toUid;
+            const row = document.createElement("div");
+            row.className = "row-item";
+            row.innerHTML = `
+              <div>
+                <strong>${escapeHtml(fromName)} → ${escapeHtml(toName)}</strong>
+                <div class="small">${escapeHtml(item.text)}</div>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-green" onclick="approvePendingDM('${key}')">Approve</button>
+                <button class="btn btn-red" onclick="rejectPendingDM('${key}')">Reject</button>
+              </div>
+            `;
+            pendBox.appendChild(row);
+          });
+        }
+      }
+    }
+  </script>
+</body>
+</html>
